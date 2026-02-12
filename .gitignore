@@ -1,0 +1,16 @@
+# Compiled files
+bin/
+out/
+*.class
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# MySQL connector jar (if inside project)
+*.jar
+
+# OS files
+.DS_Store
