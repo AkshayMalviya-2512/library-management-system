@@ -1,0 +1,59 @@
+CREATE DATABASE library_db;
+use library_db;
+
+CREATE TABLE users(user_id INT PRIMARY KEY auto_increment, username varchar(50) unique not null, password varchar(100) not null, role enum('ADMIN','USER') not null);
+INSERT INTO users (username, password, role) VALUES ('admin', 'admin123', 'ADMIN');
+
+ALTER TABLE users ADD COLUMN membership_id INT, ADD FOREIGN KEY (membership_id) REFERENCES memberships(membership_id);
+
+CREATE TABLE books (
+    book_id INT PRIMARY KEY AUTO_INCREMENT, serial_no VARCHAR(50) UNIQUE, name VARCHAR(100), author VARCHAR(100), category VARCHAR(50),
+    cost DECIMAL(10,2),
+    procurement_date DATE,
+    status ENUM('AVAILABLE','ISSUED') DEFAULT 'AVAILABLE'
+);
+
+CREATE TABLE memberships (membership_id INT PRIMARY KEY AUTO_INCREMENT, first_name VARCHAR(50), last_name VARCHAR(50), contact_number VARCHAR(15),
+    address VARCHAR(255),
+    aadhar_no VARCHAR(20),
+    start_date DATE,
+    end_date DATE,
+    status ENUM('ACTIVE','INACTIVE'),
+    fine_pending DECIMAL(10,2) DEFAULT 0
+);
+
+CREATE TABLE issues (issue_id INT PRIMARY KEY AUTO_INCREMENT, serial_no VARCHAR(50), membership_id INT, issue_date DATE, return_date DATE,
+    actual_return_date DATE,
+    fine DECIMAL(10,2) DEFAULT 0,
+    FOREIGN KEY (membership_id) REFERENCES memberships(membership_id)
+);
+
+ALTER TABLE issues ADD CONSTRAINT fk_serial FOREIGN KEY (serial_no) REFERENCES books(serial_no);
+ALTER TABLE issues ADD status VARCHAR(20) DEFAULT 'ISSUED';
+ALTER TABLE issues DROP COLUMN status;
+ALTER TABLE issues ADD status ENUM('PENDING','ISSUED','RETURNED') DEFAULT 'ISSUED';
+ALTER TABLE issues MODIFY status ENUM('PENDING','ISSUED','RETURNED','REJECTED') DEFAULT 'PENDING';
+
+
+
+CREATE TABLE issue_requests (request_id INT PRIMARY KEY AUTO_INCREMENT, membership_id INT, serial_no VARCHAR(50), request_date DATE,
+    fulfilled_date DATE,
+    status ENUM('PENDING','APPROVED','REJECTED')
+);
+
+ALTER TABLE issue_requests ADD CONSTRAINT fk_request_member FOREIGN KEY (membership_id) REFERENCES memberships(membership_id);
+
+ALTER TABLE issue_requests ADD CONSTRAINT fk_request_book FOREIGN KEY (serial_no) REFERENCES books(serial_no);
+
+
+SELECT * FROM books;
+SELECT * FROM memberships;
+Select * from users;
+Select * from issues;
+Select * from issue_requests;
+
+
+
+
+
+
